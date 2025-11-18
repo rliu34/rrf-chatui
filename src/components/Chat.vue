@@ -866,7 +866,7 @@ onMounted(() => {
     onUnmounted(() => {
         window.removeEventListener('message', handlePostMessage, false)
     })
-})
+}) 
 
 onUnmounted(() => {
     if (recognition.value && isListening.value) {

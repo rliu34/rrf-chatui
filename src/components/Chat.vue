@@ -187,6 +187,9 @@ const lastProcessedIndex = ref(0)
 const audioEnabledForMessage = ref(false)
 const voiceInputUsedForMessage = ref(false)
 
+let lastRequestTime = 0;
+const MIN_REQUEST_INTERVAL = 2000; // 2 seconds between requests
+
 
 // Function to toggle TTS
 const toggleTTS = () => {
@@ -489,6 +492,7 @@ const projectId = ref('')
 
 // Initialize OpenAI client with fallback to hardcoded key if env variable is missing
 const API_KEY = import.meta.env.VITE_OPENAI_API_KEY;
+console.log('API Key exists:', !!API_KEY); // Don't log the actual key!
 
 const openai = new OpenAI({
     apiKey: API_KEY,
@@ -692,6 +696,14 @@ async function saveConversation(humanSay, gptText) {
 // Function to send a message
 const sendMessage = async () => {
     if (!newMessage.value.trim() || isLoading.value) return
+
+    // Rate limit check
+    const now = Date.now();
+    if (now - lastRequestTime < MIN_REQUEST_INTERVAL) {
+        console.log('Rate limited - please wait');
+        return;
+    }
+    lastRequestTime = now;
     
     // if (messages.value.filter(m => !m.isAI).length >= 5) return
 

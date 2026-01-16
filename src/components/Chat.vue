@@ -194,14 +194,23 @@ const MIN_REQUEST_INTERVAL = 2000; // 2 seconds between requests
 // Function to toggle TTS
 const toggleTTS = () => {
     tts.value = !tts.value
-    // Optional: Save preference to localStorage
-    localStorage.setItem('tts_enabled', tts.value.toString())
+    // Optional: Save preference to localStorage (if available)
+    try {
+        localStorage.setItem('tts_enabled', tts.value.toString())
+    } catch (e) {
+        console.log('localStorage not available in iframe context')
+    }
 }
 
-// Check for saved preference on component mount
-// You can add this in an onMounted hook if you prefer
-if (localStorage.getItem('tts_enabled') !== null) {
-    tts.value = localStorage.getItem('tts_enabled') === 'true'
+
+// Check for saved preference on component mount (if localStorage is available)
+try {
+    if (localStorage.getItem('tts_enabled') !== null) {
+        tts.value = localStorage.getItem('tts_enabled') === 'true'
+    }
+} catch (e) {
+    console.log('localStorage not available, using default TTS setting')
+
 }
 
 // Voice input initialization
